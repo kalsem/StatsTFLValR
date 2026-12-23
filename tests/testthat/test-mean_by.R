@@ -172,6 +172,42 @@ testthat::test_that("mean_by: use_sas_round affects tie rounding for mean (contr
   testthat::expect_equal(mean_s, "1.3")
 })
 
+testthat::test_that("mean_by: median uses consistent rounding with mean when use_sas_round = FALSE", {
+  # mean = median = 1.25; at 1 decimal place (precision_override = 0):
+  # use_sas_round = FALSE -> both use base round() => "1.2"
+  # use_sas_round = TRUE  -> both use sas_round_local() => "1.3"
+  df <- tibble::tibble(
+    USUBJID = c("001", "002"),
+    TRTAN   = c(1, 1),
+    AVAL    = c(1.2, 1.3)
+  )
+
+  out_r <- mean_by(
+    data               = df,
+    group_var          = TRTAN,
+    uniq_var           = AVAL,
+    label              = "AVAL",
+    sec_ord            = 1,
+    precision_override = 0,
+    use_sas_round      = FALSE
+  )
+
+  out_s <- mean_by(
+    data               = df,
+    group_var          = TRTAN,
+    uniq_var           = AVAL,
+    label              = "AVAL",
+    sec_ord            = 1,
+    precision_override = 0,
+    use_sas_round      = TRUE
+  )
+
+  testthat::expect_equal(.cell(out_r, "   MEAN", "trt1"), "1.2")
+  testthat::expect_equal(.cell(out_r, "   MEDIAN", "trt1"), "1.2")
+  testthat::expect_equal(.cell(out_s, "   MEAN", "trt1"), "1.3")
+  testthat::expect_equal(.cell(out_s, "   MEDIAN", "trt1"), "1.3")
+})
+
 testthat::test_that("mean_by: missing treatment groups are filled with '0' columns when present in data levels but absent after filtering NA", {
   # Here, TRT=2 exists but all values are NA -> group is absent from summarise result,
   # function should still add trt2 column filled with '0'.
