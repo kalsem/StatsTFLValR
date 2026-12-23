@@ -162,10 +162,7 @@ mean_by <- function(
       mean_   = .rnd(mean(!!uniq_var, na.rm = TRUE), precision + 1),
       sd_     = .rnd(sd(!!uniq_var,   na.rm = TRUE), precision + 2),
       Q1      = .rnd(quantile(!!uniq_var, probs = 0.25, na.rm = TRUE, type = 2), precision + 1),
-      median_ = if (use_sas_round)
-        sas_round_local(median(!!uniq_var, na.rm = TRUE), precision + 1)
-      else
-        floor(median(!!uniq_var, na.rm = TRUE) * 10^(precision + 1) + 0.5) / 10^(precision + 1),
+      median_ = .rnd(median(!!uniq_var, na.rm = TRUE), precision + 1),
       Q3      = .rnd(quantile(!!uniq_var, probs = 0.75, na.rm = TRUE, type = 2), precision + 1),
       min_    = .rnd(min(!!uniq_var, na.rm = TRUE), precision),
       max_    = .rnd(max(!!uniq_var, na.rm = TRUE), precision),
